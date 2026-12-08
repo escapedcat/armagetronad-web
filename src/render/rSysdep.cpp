@@ -459,8 +459,16 @@ static rFastForwardCommandLineAnalyzer analyzer;
 rSysDep::rSwapMode rSysDep::swapMode_ = rSysDep::rSwap_glFlush;
 //rSysDep::rSwapMode rSysDep::swapMode_ = rSysDep::rSwap_60Hz;
 
-// MAX_FPS's COMPILED DEFAULT. 360 everywhere upstream; 60 in the browser
-// client only.
+// MAX_FPS's COMPILED DEFAULT. Upstream's is 360, or 60 in a DEBUG build; the
+// browser client's is 60.
+//
+// THE #else BELOW IS UPSTREAM'S OWN BLOCK, VERBATIM. Upstream added its DEBUG
+// case in 672050f3 ("Lower default MAX_FPS in debug mode, so playback can be
+// faster"), which conflicted with this guard in the December 2026 merge. The
+// block is nested whole rather than folded into an #elif so that native builds
+// and the dedicated server compile exactly upstream's text. Neither wasm build
+// defines DEBUG (web/Makefile; natively it is configure's DEBUGLEVEL >= 2), so
+// for the dedicated server the #else still means 360.
 //
 // This 60 used to be a line in web/webdefaults/autoexec.cfg, and that was the
 // wrong place for it. st_LoadConfig() (src/tools/tConfiguration.cpp) loads
@@ -510,14 +518,18 @@ rSysDep::rSwapMode rSysDep::swapMode_ = rSysDep::rSwap_glFlush;
 //     A size-only check passes a server that has silently had its frame cap
 //     changed. docs/evidence/m4-config-precedence/check-dedicated-byte-identity.mjs
 //     CONTROL 1b re-measures this on demand.
-//   defined( __EMSCRIPTEN__ ) -- keeps native builds on upstream's 360. Note
+//   defined( __EMSCRIPTEN__ ) -- keeps native builds on upstream's default. Note
 //     em++ defines __EMSCRIPTEN__ for BOTH wasm builds this repo produces, so
 //     __EMSCRIPTEN__ alone would NOT spare the dedicated server; the DEDICATED
 //     half is what does that. See docs/porting/browser-runtime-notes.md § 1.
 #if !defined( DEDICATED ) && defined( __EMSCRIPTEN__ )
 int sr_maxFPS = 60;
 #else
+#ifdef DEBUG
+int sr_maxFPS = 60;
+#else
 int sr_maxFPS = 360;
+#endif
 #endif
 
 // buffer swap:
