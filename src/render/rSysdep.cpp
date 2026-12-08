@@ -463,8 +463,8 @@ rSysDep::rSwapMode rSysDep::swapMode_ = rSysDep::rSwap_glFlush;
 // browser client's is 60.
 //
 // THE #else BELOW IS UPSTREAM'S OWN BLOCK, VERBATIM. Upstream added its DEBUG
-// case in 672050f3 ("Lower default MAX_FPS in debug mode, so playback can be
-// faster"), which conflicted with this guard in the December 2026 merge. The
+// case in 672050f3 ("Lower default MAX_FPS in debug mode", so that playback can
+// be faster), which conflicted with this guard in the December 2026 merge. The
 // block is nested whole rather than folded into an #elif so that native builds
 // and the dedicated server compile exactly upstream's text. Neither wasm build
 // defines DEBUG (web/Makefile; natively it is configure's DEBUGLEVEL >= 2), so
@@ -508,11 +508,11 @@ rSysDep::rSwapMode rSysDep::swapMode_ = rSysDep::rSwap_glFlush;
 //     `#ifndef DEDICATED` region, which opens below the `// buffer swap:`
 //     heading a few lines past this definition's `#endif`. It therefore
 //     compiles into the M0 dedicated server too, and that build's wasm has to
-//     stay byte-identical at 2,488,298 bytes / md5 9718a2a6...
+//     stay byte-identical (current pin: docs/development.md, "Merging upstream").
 //
 //     AND THE SIZE HALF OF THAT PAIR WOULD NOT HAVE CAUGHT AN UNGUARDED EDIT.
-//     Measured: relinking the dedicated server with this guard weakened to
-//     `#if defined( __EMSCRIPTEN__ )` yields a wasm of EXACTLY 2,488,298
+//     Measured at M4: relinking the dedicated server with this guard weakened
+//     to `#if defined( __EMSCRIPTEN__ )` gave EXACTLY the then-pinned 2,488,298
 //     bytes with a DIFFERENT md5. 360 -> 60 rewrites the initialiser of an
 //     i32 that already exists in the data segment, so nothing changes length.
 //     A size-only check passes a server that has silently had its frame cap
@@ -663,9 +663,9 @@ static tConfItem<int> sr_maxFPSConf("MAX_FPS", sr_maxFPS,
 // checkable invariant.
 //
 // A plain __EMSCRIPTEN__ guard is the right form here: this whole region of the
-// file is inside #ifndef DEDICATED (opened at :465), so the dedicated build --
-// which links without -sASYNCIFY and would abort on emscripten_sleep -- never
-// compiles this function at all. See docs/porting/browser-runtime-notes.md § 8.
+// file is inside the #ifndef DEDICATED under "// buffer swap:", so the
+// dedicated build -- which links without -sASYNCIFY and would abort on
+// emscripten_sleep -- never compiles it; docs/porting/browser-runtime-notes.md § 8.
 void sr_LimitFPS()
 {
     if (sr_maxFPS > 0 && !tRecorder::IsPlayingBack())

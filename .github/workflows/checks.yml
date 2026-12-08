@@ -139,12 +139,10 @@ jobs:
       # assertion, so a failing log needs no re-run to explain itself.
       #
       # THIS IS NOT THE ONLY PLACE THESE NUMBERS ARE WRITTEN DOWN. If either
-      # pin ever legitimately moves, it has to move in three places, not just
-      # here: docs/development.md (the human-readable invariant, both platforms),
-      # and docs/evidence/m5-camera/invariant/dedicated-invariant.sh (a
-      # positive/negative-control script that asserts the Mac figure locally
-      # and predates this workflow). A future change that updates this file
-      # alone will pass CI while leaving the other two stale.
+      # pin ever legitimately moves, it has to move in every place
+      # docs/development.md "Merging upstream" step 4 lists, not just here.
+      # A future change that updates this file alone will pass CI while
+      # leaving the others stale.
       - name: Assert the dedicated wasm byte pin
         run: |
           WASM=web/dist-m0/armagetronad-dedicated.wasm

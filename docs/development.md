@@ -229,9 +229,12 @@ To merge:
    - the differences must be the same. Since early in the port it has been
      exactly one byte: a `__LINE__` (914 upstream, 953 here) in an error
      message in `src/render/rScreen.cpp`, shifted by port code above it.
-   Then update the Mac pin in `checks.yml`, this file and
-   `docs/evidence/m5-camera/invariant/dedicated-invariant.sh`, and take the
-   Linux pin from the PR's first CI run, which prints the measured value.
+   Then update the Mac pin in `checks.yml`, this file,
+   `docs/evidence/m5-camera/invariant/dedicated-invariant.sh`, `web/Makefile`
+   and `web/webdefaults/autoexec.cfg`. To catch any other mention, run
+   `git grep -n <old md5>`. Take the Linux pin from the PR's first CI run,
+   which prints the measured value. Don't write pin numbers into C++
+   comments: editing those can shift a `__LINE__` and move the pin itself.
 
 ## Toolchain
 
