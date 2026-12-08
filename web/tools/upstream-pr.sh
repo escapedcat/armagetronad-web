@@ -21,6 +21,12 @@
 # A merge that conflicts cannot be pushed as a commit; the PR is then a draft
 # on the plain upstream head, and its body names the conflicted files.
 #
+# REPO SETTING REQUIRED. GH_TOKEN can open a PR only while Settings > Actions >
+# General > "Allow GitHub Actions to create and approve pull requests" is on.
+# It was off from 2026-11-02 to 2026-12-08, and every weekly run failed at
+# `gh pr create` without opening a PR. Check it with:
+#   gh api repos/OWNER/REPO/actions/permissions/workflow   (can_approve_pull_request_reviews)
+#
 # Env: GH_TOKEN, PUSH_TOKEN, GITHUB_REPOSITORY, REVIEWER. Optional OUT (scratch dir).
 set -euo pipefail
 
@@ -82,8 +88,11 @@ fi
 git push --force "$BOT_URL" "${head}:refs/heads/${PR_BRANCH}"
 draft=()
 [ "$conflicts" = 0 ] || draft=(--draft)
-url=$(gh pr create --base main --head "$PR_BRANCH" --title "$title" --body-file "$OUT/body.md" \
-    --reviewer "$REVIEWER" "${draft[@]}")
+if ! url=$(gh pr create --base main --head "$PR_BRANCH" --title "$title" --body-file "$OUT/body.md" \
+    --reviewer "$REVIEWER" "${draft[@]}"); then
+    echo "::error::could not open the PR. If the error above says GitHub Actions is not permitted to create pull requests, turn on the repo setting named in this script's header."
+    exit 1
+fi
 echo "Opened $url"
 if [ "$target" != "$head" ]; then
     git push --force "$PUSH_URL" "${target}:refs/heads/${PR_BRANCH}"
