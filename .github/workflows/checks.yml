@@ -139,12 +139,10 @@ jobs:
       # assertion, so a failing log needs no re-run to explain itself.
       #
       # THIS IS NOT THE ONLY PLACE THESE NUMBERS ARE WRITTEN DOWN. If either
-      # pin ever legitimately moves, it has to move in three places, not just
-      # here: docs/development.md (the human-readable invariant, both platforms),
-      # and docs/evidence/m5-camera/invariant/dedicated-invariant.sh (a
-      # positive/negative-control script that asserts the Mac figure locally
-      # and predates this workflow). A future change that updates this file
-      # alone will pass CI while leaving the other two stale.
+      # pin ever legitimately moves, it has to move in every place
+      # docs/development.md "Merging upstream" step 4 lists, not just here.
+      # A future change that updates this file alone will pass CI while
+      # leaving the others stale.
       - name: Assert the dedicated wasm byte pin
         run: |
           WASM=web/dist-m0/armagetronad-dedicated.wasm
@@ -154,11 +152,12 @@ jobs:
 
           # The local invariant (docs/development.md), established on the
           # maintainer's macOS.
-          # Moved with the October 2026 upstream merge (was 2488298 / 9718a2a6...):
-          # docs/development.md "Merging upstream" for how the new figure was
+          # Moved with each upstream merge: October 2026 (was 2488298 /
+          # 9718a2a6...) and December 2026 (was 2514094 / bdda8209...).
+          # docs/development.md "Merging upstream" for how each new figure was
           # checked to carry the port's same one-byte footprint as before.
-          MAC_PIN_BYTES=2514094
-          MAC_PIN_MD5=bdda8209331b2f01b0f4e8fcfc06756b
+          MAC_PIN_BYTES=2514623
+          MAC_PIN_MD5=b46cb4511d25a93a1e8af2cce6d39733
           echo "Mac pin (docs/development.md, local invariant): $MAC_PIN_BYTES bytes, md5 $MAC_PIN_MD5"
 
           # This workflow's own first run answered the question docs/development.md
@@ -178,11 +177,13 @@ jobs:
           # "Deploying to GitHub Pages" note on why there are now two
           # platform pins. The Mac pin above stays the local invariant; this
           # is what CI actually asserts.
-          # Moved with the October 2026 upstream merge (was 2488282 / ecb69e50...),
-          # taken from that PR's first run of this job:
+          # Moved with each upstream merge, taken from that PR's first run of
+          # this job. October 2026 (was 2488282 / ecb69e50...):
           # https://github.com/escapedcat/armagetronad-web/actions/runs/37343960471/job/111877754762
-          LINUX_PIN_BYTES=2514078
-          LINUX_PIN_MD5=7dcd33ff6bf86c442af8770990240dfa
+          # December 2026 (was 2514078 / 7dcd33ff...), again 16 bytes under the Mac pin:
+          # https://github.com/escapedcat/armagetronad-web/actions/runs/48030880293/job/147355270227
+          LINUX_PIN_BYTES=2514607
+          LINUX_PIN_MD5=55d8fd07f3bcea5ae42874cb85666941
           echo "Linux pin (this workflow, ubuntu-latest, emsdk $AA_EMSDK_VERSION): $LINUX_PIN_BYTES bytes, md5 $LINUX_PIN_MD5"
 
           if [ "$BYTES" = "$MAC_PIN_BYTES" ] && [ "$MD5" = "$MAC_PIN_MD5" ]; then
