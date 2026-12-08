@@ -109,8 +109,9 @@ tripwire would have passed it. **There are now two platform pins, not one.**
 That figure is the Mac pin, measured on the maintainer's machine; `checks.yml`'s
 own first run showed a Linux runner on the identical emsdk 6.0.8 does not
 reproduce it — same source, same toolchain, a dedicated wasm 16 bytes smaller
-at 2,514,078 bytes, md5 `7dcd33ff6bf86c442af8770990240dfa` since the October 2026
-merge (2,488,282 / `ecb69e50…` before) — so CI asserts
+at 2,514,607 bytes, md5 `55d8fd07f3bcea5ae42874cb85666941` since the December 2026
+merge (2,514,078 / `7dcd33ff…` from October 2026, 2,488,282 / `ecb69e50…` before
+that) — so CI asserts
 whichever of the two pins the platform it runs on actually produces (see the
 comment above `LINUX_PIN_BYTES` in `checks.yml` for the run that established
 the second number) rather than weakening the check to size alone or
