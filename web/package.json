@@ -9,6 +9,6 @@
     "deploy": "cp index.html dist-m1/index.html && node tools/check-publish-set.mjs dist-m1 && npx --yes gh-pages@6 -d dist-m1 -f --nojekyll -v \"{**/*,**/.*}\" -m \"Deploy $(git rev-parse --short HEAD)\""
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "ws": "^8.23.0"
   }
 }
