@@ -100,8 +100,9 @@ deliberately unchanged so its wasm stays byte-identical. The dedicated server is
 a build-validation artifact, not part of the Demo, so nothing on the roadmap
 fixes this — it would take adding Asyncify and a yield point to the M0 link,
 which would end the byte-identity check that guards the source files
-both builds share — 2,514,094 bytes **and** md5 `bdda8209331b2f01b0f4e8fcfc06756b` since the October 2026
-upstream merge (it was 2,488,298 / `9718a2a6…` before; see "Merging upstream" below).
+both builds share — 2,514,623 bytes **and** md5 `b46cb4511d25a93a1e8af2cce6d39733` since the December 2026
+upstream merge (2,514,094 / `bdda8209…` from October 2026, 2,488,298 / `9718a2a6…` before
+that; see "Merging upstream" below).
 It is worth naming both halves: M4 task 3 measured an unguarded change that links
 to exactly the right size with the wrong md5, so a size-only reading of this
 tripwire would have passed it. **There are now two platform pins, not one.**
@@ -208,7 +209,15 @@ To merge:
 2. **Merge on a branch** and resolve conflicts. In the October 2026 merge
    (298 commits) only `.gitignore`, `CLAUDE.md` and `README.md` conflicted;
    every patched source file merged on its own. Upstream's own README is kept
-   as `docs/upstream-README.md`.
+   as `docs/upstream-README.md`. In the December 2026 merge (45 commits) only
+   `src/render/rSysdep.cpp` conflicted: upstream wrapped the same `sr_maxFPS`
+   default that the port guards. Resolve such a clash by nesting upstream's
+   block **verbatim** in the port's `#else`, not by folding it into an
+   `#elif`. Native builds then compile exactly upstream's text. For
+   `rSysdep.cpp` the port's diff against upstream is additions only, and
+   `git diff -U0 upstream/legacy_0.2.9 -- src/render/rSysdep.cpp | grep '^-[^-]'`
+   prints nothing. Some other patched files, such as `gMenus.cpp`, do replace
+   upstream lines.
 3. **Build both targets and run the gates.**
 4. **Move the pin only after proving the port's footprint is unchanged.** An
    upstream merge legitimately changes the dedicated wasm. The check:

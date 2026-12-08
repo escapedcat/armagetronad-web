@@ -154,11 +154,12 @@ jobs:
 
           # The local invariant (docs/development.md), established on the
           # maintainer's macOS.
-          # Moved with the October 2026 upstream merge (was 2488298 / 9718a2a6...):
-          # docs/development.md "Merging upstream" for how the new figure was
+          # Moved with each upstream merge: October 2026 (was 2488298 /
+          # 9718a2a6...) and December 2026 (was 2514094 / bdda8209...).
+          # docs/development.md "Merging upstream" for how each new figure was
           # checked to carry the port's same one-byte footprint as before.
-          MAC_PIN_BYTES=2514094
-          MAC_PIN_MD5=bdda8209331b2f01b0f4e8fcfc06756b
+          MAC_PIN_BYTES=2514623
+          MAC_PIN_MD5=b46cb4511d25a93a1e8af2cce6d39733
           echo "Mac pin (docs/development.md, local invariant): $MAC_PIN_BYTES bytes, md5 $MAC_PIN_MD5"
 
           # This workflow's own first run answered the question docs/development.md
